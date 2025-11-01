@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yengeme 💌</title>
+<style>
+  body {
+    background-color: #fff9c4;
+    margin: 0;
+    font-family: 'Comic Sans MS', cursive;
+  }
+
+  .container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  #letterContainer {
+    position: relative;
+    cursor: pointer;
+    display: inline-block;
+    max-width: 90vw;
+    width: 300px;
+  }
+
+  #letterImg {
+    width: 100%;
+    height: auto;
+  }
+
+  #postitImg, #babamlaImg {
+    position: absolute;
+    top: 10%;
+    left: 10%;
+    width: 80%;
+    display: none;
+    border-radius: 10px;
+  }
+
+  #postitText {
+    position: absolute;
+    top: 20%;
+    left: 10%;
+    width: 80%;
+    text-align: center;
+    display: none;
+    font-size: 1.2em;
+    color: black;
+    word-wrap: break-word;
+  }
+
+  #clickGuide, #balloonGuide {
+    margin-top: 10px;
+    font-size: 1.1em;
+    color: #555;
+  }
+
+  #lyrics {
+    display: none;
+    margin-top: 20px;
+    font-size: 1em;
+    color: #333;
+    width: 80vw;
+    white-space: pre-wrap;
+  }
+
+  /* Balonlar için responsive boyut */
+  .balloon {
+    width: 50px;
+    height: 70px;
+    border-radius: 50%;
+    position: fixed;
+    bottom: -100px;
+    cursor: pointer;
+    transition: all 8s linear;
+  }
+
+  @media (min-width: 600px) {
+    #postitText {
+      font-size: 1.4em;
+    }
+
+    #lyrics {
+      font-size: 1.2em;
+    }
+
+    .balloon {
+      width: 60px;
+      height: 80px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Mektup ve post-it container -->
+  <div id="letterContainer">
+    <img id="letterImg" src="mektup.png" alt="Mektup">
+    <img id="postitImg" src="postit.png" alt="Post-it">
+    <div id="postitText"></div>
+    <img id="babamlaImg" src="Babamla Ben.png" alt="Babamla Ben">
+    <div id="clickGuide">Mektubu açmak için üzerine tıkla</div>
+  </div>
+
+  <!-- Karaoke sözleri -->
+  <div id="lyrics"></div>
+
+  <!-- Balon tıklama rehberi -->
+  <div id="balloonGuide" style="display:none;">Balonların üzerine tıkla yengecim 🎈</div>
+</div>
+
+<!-- Sesler -->
+<audio id="paperSound" src="kagitsesi.mp3"></audio>
+<audio id="music" src="babama.mp3"></audio>
+<audio id="balloonSound" src="balon.mp3"></audio>
+
+<script>
+const letterContainer = document.getElementById("letterContainer");
+const postitImg = document.getElementById("postitImg");
+const postitText = document.getElementById("postitText");
+const babamlaImg = document.getElementById("babamlaImg");
+const paperSound = document.getElementById("paperSound");
+const music = document.getElementById("music");
+const balloonSound = document.getElementById("balloonSound");
+const lyricsDiv = document.getElementById("lyrics");
+const clickGuide = document.getElementById("clickGuide");
+const balloonGuide = document.getElementById("balloonGuide");
+
+const messages = [
+  "Seni çok seviyorum canım yengem💙",
+  "İyi ki varsın 💫",
+  "çok değerlisin al tacın düşmüş👑",
+  "Sana bir şarkı hazırladım 🎵\n▶️ Tıklayıp dinle"
+];
+
+const lyrics = [
+  { time: 0, text: "canım yengem" },
+  { time: 3000, text: "Hayatımın en güzel yanısın" },
+  { time: 6000, text: "Seninle gülmek, seninle olmak" },
+  { time: 9000, text: "Dünyanın en güzel hediyesi... 🎶" }
+];
+
+let clickCount = 0;
+
+letterContainer.addEventListener("click", () => {
+  paperSound.currentTime = 0;
+  paperSound.play();
+
+  if(clickCount < messages.length - 1){
+    postitImg.style.display = "block";
+    postitText.style.display = "block";
+    babamlaImg.style.display = "none";
+    postitText.innerText = messages[clickCount];
+    clickCount++;
+  } else if(clickCount === messages.length - 1){
+    postitImg.style.display = "none";
+    postitText.style.display = "none";
+    babamlaImg.style.display = "block";
+    clickGuide.style.display = "none";
+    balloonGuide.style.display = "block";
+
+    music.play();
+    lyricsDiv.style.display = "block";
+
+    lyrics.forEach(item => {
+      setTimeout(() => {
+        lyricsDiv.innerText = item.text;
+      }, item.time);
+    });
+
+    setInterval(() => {
+      const balloon = document.createElement("div");
+      balloon.className = "balloon";
+      balloon.style.left = Math.random()*90 + "vw";
+      balloon.style.backgroundColor = ["#ff6b6b","#ffd93d","#6bcB77","#4d96ff","#f15bb5"][Math.floor(Math.random()*5)];
+
+      balloon.addEventListener("click", () => {
+        balloon.style.transform = "scale(0)";
+        balloon.style.transition = "transform 0.3s ease-out, opacity 0.3s";
+        balloon.style.opacity = "0";
+        balloonSound.currentTime = 0;
+        balloonSound.play();
+        setTimeout(() => balloon.remove(), 300);
+      });
+
+      document.body.appendChild(balloon);
+      setTimeout(() => {
+        balloon.style.bottom = "110vh";
+        balloon.style.opacity = "0";
+      }, 100);
+      setTimeout(() => balloon.remove(), 9000);
+    }, 400);
+
+    clickCount++;
+  }
+});
+</script>
+
+</body>
+</html>
+
+
